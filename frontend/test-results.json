@@ -1,0 +1,342 @@
+[
+  {
+    "id": "TC-ADM-01",
+    "moduleName": "Super Admin",
+    "scenario": "Admin authentication with central credentials",
+    "expected": "Returns user with role SUPER_ADMIN and valid token",
+    "actual": "Role: SUPER_ADMIN, Token: true",
+    "status": "PASS",
+    "evidence": "{\"id\":\"acc-super-1\",\"name\":\"د. طارق نبيل\",\"email\":\"admin@nabda.eg\",\"role\":\"SUPER_ADMIN\",\"hospitalId\":null,\"department\":\"الإدارة العامة لمنظومة نبضة\"}",
+    "component": "src/services/api.js"
+  },
+  {
+    "id": "TC-ADM-02",
+    "moduleName": "Super Admin",
+    "scenario": "Add new hospital into unified storage",
+    "expected": "Hospital record saved in nabda_platform_hospitals_v2",
+    "actual": "Found: true, Name: مستشفى بني مزار التخصصي",
+    "status": "PASS",
+    "evidence": "Saved hospital id: hosp-qa-central",
+    "component": "src/services/storage.js"
+  },
+  {
+    "id": "TC-ADM-03",
+    "moduleName": "Super Admin",
+    "scenario": "Active hospital is returned in public hospital directory",
+    "expected": "Hospital appears in getHospitals()",
+    "actual": "isPublicActive: true",
+    "status": "PASS",
+    "evidence": "Public hospitals count: 7",
+    "component": "src/services/api.js"
+  },
+  {
+    "id": "TC-ADM-04",
+    "moduleName": "Super Admin",
+    "scenario": "Edit hospital details and verify propagation",
+    "expected": "getHospitalDetails returns updated phone and description",
+    "actual": "Phone: 0863829999, Desc: صرح طبي متطور محدث بالكامل",
+    "status": "PASS",
+    "evidence": "Updated phone: 0863829999",
+    "component": "src/services/api.js"
+  },
+  {
+    "id": "TC-ADM-05",
+    "moduleName": "Super Admin",
+    "scenario": "Deactivate hospital and verify removal from public directory",
+    "expected": "Hospital does NOT appear in getHospitals()",
+    "actual": "isDeactInPublic: false",
+    "status": "PASS",
+    "evidence": "Directory count: 6",
+    "component": "src/services/api.js"
+  },
+  {
+    "id": "TC-ADM-06",
+    "moduleName": "Super Admin",
+    "scenario": "Reactivate hospital and verify return to public directory",
+    "expected": "Hospital reappears in getHospitals()",
+    "actual": "isReactInPublic: true",
+    "status": "PASS",
+    "evidence": "Directory count: 7",
+    "component": "src/services/api.js"
+  },
+  {
+    "id": "TC-HSP-01",
+    "moduleName": "Hospital Portal",
+    "scenario": "Hospital staff adds new ICU bed with equipment",
+    "expected": "Bed is stored in nabda_platform_beds_v2 with status available",
+    "actual": "Found: true, status: available",
+    "status": "PASS",
+    "evidence": "Bed ID: hosp-qa-central:ICU-BM-01",
+    "component": "src/services/api.js"
+  },
+  {
+    "id": "TC-HSP-02",
+    "moduleName": "Public Patient",
+    "scenario": "Search beds in Beni Mazar reflects 1 available ICU bed",
+    "expected": "Hospital card returned with available: 1 and status: 'one'",
+    "actual": "Card available: 1, status: one",
+    "status": "PASS",
+    "evidence": "Available beds count: 1",
+    "component": "src/services/api.js"
+  },
+  {
+    "id": "TC-HSP-03",
+    "moduleName": "Hospital Portal",
+    "scenario": "Update bed status to occupied",
+    "expected": "Bed status is occupied in storage",
+    "actual": "Status: occupied",
+    "status": "PASS",
+    "evidence": "Bed status: occupied",
+    "component": "src/services/api.js"
+  },
+  {
+    "id": "TC-HSP-04",
+    "moduleName": "Public Patient",
+    "scenario": "Occupied bed is excluded from availability, showing full",
+    "expected": "Hospital card has available: 0 and status: 'full'",
+    "actual": "Card available: 0, status: full",
+    "status": "PASS",
+    "evidence": "Available: 0, Status: full",
+    "component": "src/services/api.js"
+  },
+  {
+    "id": "TC-REQ-01",
+    "moduleName": "Patient Portal",
+    "scenario": "Submit patient booking request",
+    "expected": "Request created with unique reference NBD-* and status pending",
+    "actual": "Ref: NBD-1210-001, Status: pending",
+    "status": "PASS",
+    "evidence": "Ref: NBD-1210-001, HospitalId: hosp-qa-central",
+    "component": "src/services/api.js"
+  },
+  {
+    "id": "TC-REQ-02",
+    "moduleName": "Patient Portal",
+    "scenario": "Track request by reference number",
+    "expected": "Returns request with accurate patientName and hospital object",
+    "actual": "Patient: سامح عبد الرحمن السيد, HospName: مستشفى بني مزار التخصصي",
+    "status": "PASS",
+    "evidence": "Tracked ref: NBD-1210-001, Hospital: مستشفى بني مزار التخصصي",
+    "component": "src/pages/RequestTracking.jsx"
+  },
+  {
+    "id": "TC-REQ-03",
+    "moduleName": "Hospital Portal",
+    "scenario": "Hospital dashboard displays incoming patient request",
+    "expected": "Request exists in hospital dashboard requests list with status pending",
+    "actual": "Found: true, Status: pending",
+    "status": "PASS",
+    "evidence": "Pending requests count: 1",
+    "component": "src/modules/hospital/pages/HospitalDashboard.jsx"
+  },
+  {
+    "id": "TC-REQ-04",
+    "moduleName": "Hospital Portal",
+    "scenario": "Hospital approves request and reserves matching available bed",
+    "expected": "Request status becomes approved, bed status becomes reserved",
+    "actual": "Req Status: approved, Bed Status: reserved",
+    "status": "PASS",
+    "evidence": "Allocated bed: hosp-qa-central:ICU-BM-01",
+    "component": "src/services/api.js"
+  },
+  {
+    "id": "TC-REQ-05",
+    "moduleName": "Patient Portal",
+    "scenario": "Patient tracking displays approved status and allocated bed",
+    "expected": "Tracking object has status approved and bedId assigned",
+    "actual": "Status: approved, BedId: hosp-qa-central:ICU-BM-01",
+    "status": "PASS",
+    "evidence": "Confirmation status: approved, BedId: hosp-qa-central:ICU-BM-01",
+    "component": "src/pages/RequestTracking.jsx"
+  },
+  {
+    "id": "TC-REQ-06",
+    "moduleName": "Hospital Portal",
+    "scenario": "Hospital rejects request with specific reason",
+    "expected": "Request status becomes rejected with rejectReason preserved",
+    "actual": "Status: rejected, Reason: عفواً لا يتوفر طاقم تمريض مناوب",
+    "status": "PASS",
+    "evidence": "Reject reason: عفواً لا يتوفر طاقم تمريض مناوب",
+    "component": "src/services/api.js"
+  },
+  {
+    "id": "TC-INT-01",
+    "moduleName": "Clinical Guardrails",
+    "scenario": "Prevent double-allocation of same bed to multiple requests",
+    "expected": "approveRequest throws error when 0 available beds exist",
+    "actual": "Blocked: true, Msg: عفواً، لا يتوفر سرير شاغر متاح حالياً من هذا النوع في المستشفى",
+    "status": "PASS",
+    "evidence": "Caught exception: عفواً، لا يتوفر سرير شاغر متاح حالياً من هذا النوع في المستشفى",
+    "component": "src/services/api.js"
+  },
+  {
+    "id": "TC-INT-02",
+    "moduleName": "Clinical Guardrails",
+    "scenario": "Prevent new booking submissions to deactivated hospitals",
+    "expected": "createRequest throws error when hospital is inactive",
+    "actual": "Blocked: true, Msg: عفواً، هذا الصرح الطبي معطل حالياً من قِبل إدارة المنظومة ولا يستقبل طلبات جديدة.",
+    "status": "PASS",
+    "evidence": "Caught exception: عفواً، هذا الصرح الطبي معطل حالياً من قِبل إدارة المنظومة ولا يستقبل طلبات جديدة.",
+    "component": "src/services/api.js"
+  },
+  {
+    "id": "TC-INT-03",
+    "moduleName": "Data Integrity",
+    "scenario": "Historical requests remain accessible when hospital is deactivated",
+    "expected": "getRequestByRef returns past approved request with hospital name",
+    "actual": "Found: true, Status: approved, Hosp: مستشفى بني مزار التخصصي",
+    "status": "PASS",
+    "evidence": "Historical ref: NBD-1210-001, Hospital: مستشفى بني مزار التخصصي",
+    "component": "src/services/api.js"
+  },
+  {
+    "id": "TC-INT-04",
+    "moduleName": "Security & Isolation",
+    "scenario": "Hospital A dashboard is strictly isolated from Hospital B data",
+    "expected": "Dashboard A beds and requests only contain records with hospitalId 'hosp-qa-central'",
+    "actual": "Leaked Beds: false, Leaked Requests: false",
+    "status": "PASS",
+    "evidence": "Dashboard beds count: 1, all matched hospitalId hosp-qa-central",
+    "component": "src/modules/hospital/pages/HospitalDashboard.jsx"
+  },
+  {
+    "id": "TC-INT-05",
+    "moduleName": "Data Integrity",
+    "scenario": "Allocated bed strictly matches the request hospital ID",
+    "expected": "allocatedBed.hospitalId === request.hospitalId",
+    "actual": "Allocated Hosp: hosp-qa-central, Req Hosp: hosp-qa-central",
+    "status": "PASS",
+    "evidence": "Bed hospitalId: hosp-qa-central",
+    "component": "src/services/api.js"
+  },
+  {
+    "id": "TC-RES-01",
+    "moduleName": "Persistence",
+    "scenario": "All mutations persist across browser restarts via LocalStorage",
+    "expected": "Hospitals and Requests are serializable and persistent in LocalStorage",
+    "actual": "PersistedHosp: true, PersistedReq: true",
+    "status": "PASS",
+    "evidence": "LocalStorage keys verified: nabda_platform_hospitals_v2, nabda_platform_requests_v2",
+    "component": "src/services/storage.js"
+  },
+  {
+    "id": "TC-RES-02",
+    "moduleName": "Resiliency",
+    "scenario": "Handle corrupted JSON in LocalStorage without crashing",
+    "expected": "getStoredBeds catches parse error and falls back to default seedBeds",
+    "actual": "Fallback items: 98, No crash: true",
+    "status": "PASS",
+    "evidence": "Safe fallback beds count: 98",
+    "component": "src/services/storage.js"
+  },
+  {
+    "id": "TC-RES-03",
+    "moduleName": "Resiliency",
+    "scenario": "Handle invalid non-array data types in LocalStorage",
+    "expected": "getStoredHospitals validates array structure and falls back to INITIAL_HOSPITALS_EXTENDED",
+    "actual": "Fallback hospitals: 8, No crash: true",
+    "status": "PASS",
+    "evidence": "Safe fallback hospitals count: 8",
+    "component": "src/services/storage.js"
+  },
+  {
+    "id": "TC-RES-04",
+    "moduleName": "Synchronization",
+    "scenario": "Event bus dispatches and receives sync events across components",
+    "expected": "subscribeDataChange listener executes upon notifyDataChange",
+    "actual": "Event Received: true, Type: TEST_SYNC_PULSE",
+    "status": "PASS",
+    "evidence": "Received sync payload: {\"type\":\"TEST_SYNC_PULSE\",\"timestamp\":1796931027410}",
+    "component": "src/services/storage.js"
+  },
+  {
+    "id": "TC-DUP-01",
+    "moduleName": "Duplicate Prevention",
+    "scenario": "Store-level active duplicate request rejection (Scenarios A through G)",
+    "expected": "Rejects matching pending request, preserves original ref, allows after reject/diff hospital/diff type/refresh",
+    "actual": "All Scenarios Passed: true (A:true, B:true, C:true, D:true, E:true, F:true, G:true)",
+    "status": "PASS",
+    "evidence": "Msg: \"يوجد طلب حجز نشط بالفعل لهذا المريض في نفس المستشفى برقم مرجعي (NBD-1210-004). يمكنك متابعة حالة الطلب القائم.\", ExistingRef: \"NBD-1210-004\"",
+    "component": "src/services/api.js"
+  },
+  {
+    "id": "TC-SEC-01",
+    "moduleName": "Access Control",
+    "scenario": "Super Admin possesses all 15 centralized platform permissions",
+    "expected": "hasPermission returns true for all 15 keys",
+    "actual": "Granted: 15/15",
+    "status": "PASS",
+    "evidence": "All 15 keys verified",
+    "component": "src/services/permissions.js"
+  },
+  {
+    "id": "TC-SEC-02",
+    "moduleName": "Access Control",
+    "scenario": "Hospital Manager has staff and bulk bed permissions but cannot manage platform roles",
+    "expected": "STAFF_MANAGE=true, BEDS_BULK_UPDATE=true, ROLES_MANAGE=false",
+    "actual": "staff:true, bulk:true, noRoleManage:true",
+    "status": "PASS",
+    "evidence": "Manager role boundaries verified",
+    "component": "src/services/permissions.js"
+  },
+  {
+    "id": "TC-SEC-03",
+    "moduleName": "Access Control",
+    "scenario": "Hospital Staff can update single beds and approve requests but cannot bulk update or manage staff",
+    "expected": "BEDS_UPDATE=true, REQUESTS_APPROVE=true, BEDS_BULK_UPDATE=false, STAFF_MANAGE=false",
+    "actual": "updateBed:true, approveReq:true, noBulk:true, noStaffMgmt:true",
+    "status": "PASS",
+    "evidence": "Staff role boundaries verified",
+    "component": "src/services/permissions.js"
+  },
+  {
+    "id": "TC-SEC-04",
+    "moduleName": "Access Control",
+    "scenario": "Patient role is restricted to view-only and cannot alter beds or approve requests",
+    "expected": "BEDS_VIEW=true, BEDS_UPDATE=false, REQUESTS_APPROVE=false",
+    "actual": "viewBeds:true, noUpdate:true, noApprove:true",
+    "status": "PASS",
+    "evidence": "Patient permissions verified",
+    "component": "src/services/permissions.js"
+  },
+  {
+    "id": "TC-SEC-05",
+    "moduleName": "Access Control",
+    "scenario": "Hospital staff is strictly restricted to assigned hospital ID while Super Admin has global access",
+    "expected": "ownHospital=true, otherHospital=false, superAdminGlobal=true",
+    "actual": "own:true, other:false, superAdmin:true",
+    "status": "PASS",
+    "evidence": "Hospital tenant isolation verified",
+    "component": "src/services/permissions.js"
+  },
+  {
+    "id": "TC-NAV-01",
+    "moduleName": "Complaints Module",
+    "scenario": "Citizen complaints lifecycle: submit pending -> in review -> resolved",
+    "expected": "Status progresses to resolved with recorded notes",
+    "actual": "Initial status: pending, Updated status: resolved",
+    "status": "PASS",
+    "evidence": "Complaint ID: cmp-1796931027419",
+    "component": "src/modules/admin/pages/AdminComplaints.jsx"
+  },
+  {
+    "id": "TC-NAV-02",
+    "moduleName": "Notifications Module",
+    "scenario": "Hospital notifications retrieval and bulk mark-as-read",
+    "expected": "All notifications for active hospital marked as read (unread count = 0)",
+    "actual": "Before: 1 unread, After: 0 unread",
+    "status": "PASS",
+    "evidence": "Notifications total: 2",
+    "component": "src/modules/hospital/pages/HospitalNotifications.jsx"
+  },
+  {
+    "id": "TC-NAV-03",
+    "moduleName": "Hospital Beds",
+    "scenario": "Bulk bed update alters status of multiple beds atomically",
+    "expected": "All selected bed IDs updated to cleaning status",
+    "actual": "Target IDs count: 3, All Cleaned: true",
+    "status": "PASS",
+    "evidence": "Updated IDs: minya-intl:ICU-01, minya-intl:ICU-02, minya-intl:ICU-03",
+    "component": "src/modules/hospital/pages/HospitalBeds.jsx"
+  }
+]

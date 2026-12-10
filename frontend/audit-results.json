@@ -1,0 +1,152 @@
+{
+  "total": 29,
+  "passed": 29,
+  "failed": 0,
+  "details": [
+    {
+      "title": "Prod build directory and index.html exist",
+      "status": "PASS",
+      "evidence": "distExists: true"
+    },
+    {
+      "title": "SUPER_ADMIN has all 15 permissions",
+      "status": "PASS",
+      "evidence": "Count: 15"
+    },
+    {
+      "title": "HOSPITAL_MANAGER has 13 permissions (cannot ROLES_MANAGE)",
+      "status": "PASS",
+      "evidence": "Count: 13"
+    },
+    {
+      "title": "HOSPITAL_STAFF has 6 permissions (cannot BEDS_BULK_UPDATE or STAFF_MANAGE)",
+      "status": "PASS",
+      "evidence": "Count: 6"
+    },
+    {
+      "title": "PATIENT has view-only permissions (3 permissions)",
+      "status": "PASS",
+      "evidence": "Count: 3"
+    },
+    {
+      "title": "Unauthenticated direct URL is redirected to login",
+      "status": "PASS",
+      "evidence": "{\"allowed\":false,\"redirect\":\"/login\"}"
+    },
+    {
+      "title": "Hospital staff direct URL access to /admin/* is FORBIDDEN",
+      "status": "PASS",
+      "evidence": "{\"allowed\":false,\"error\":\"FORBIDDEN_ROLE\"}"
+    },
+    {
+      "title": "Hospital staff direct URL access to /hospital/staff is blocked by PERMISSIONS.STAFF_VIEW",
+      "status": "PASS",
+      "evidence": "{\"allowed\":false,\"error\":\"FORBIDDEN_PERMISSION\"}"
+    },
+    {
+      "title": "Hospital manager direct URL access to /hospital/staff is ALLOWED",
+      "status": "PASS",
+      "evidence": "{\"allowed\":true}"
+    },
+    {
+      "title": "Hospital B cannot view Hospital A patient requests",
+      "status": "PASS",
+      "evidence": "Found in Hosp B: false"
+    },
+    {
+      "title": "Hospital A views its own patient requests",
+      "status": "PASS",
+      "evidence": "Found in Hosp A: true"
+    },
+    {
+      "title": "Hospital A and Hospital B beds are strictly isolated with no ID overlap",
+      "status": "PASS",
+      "evidence": "Cross bed: false"
+    },
+    {
+      "title": "Hosp A has an available ICU bed for test",
+      "status": "PASS",
+      "evidence": "Bed ID: minya-intl:ICU-01"
+    },
+    {
+      "title": "Request transitions to 'approved'",
+      "status": "PASS",
+      "evidence": "Status: approved"
+    },
+    {
+      "title": "Approved request has allocatedBed attached",
+      "status": "PASS",
+      "evidence": "Bed: ICU-01"
+    },
+    {
+      "title": "Allocated bed status changed to 'reserved'",
+      "status": "PASS",
+      "evidence": "Status: reserved"
+    },
+    {
+      "title": "Distinct bed allocated, no two requests share the same bed",
+      "status": "PASS",
+      "evidence": "Bed 1: minya-intl:ICU-01, Bed 2: minya-intl:ICU-02"
+    },
+    {
+      "title": "Original request created successfully",
+      "status": "PASS",
+      "evidence": "Ref: NBD-1122-003"
+    },
+    {
+      "title": "Duplicate request was rejected at service/storage layer",
+      "status": "PASS",
+      "evidence": "Message: يوجد طلب حجز نشط بالفعل لهذا المريض في نفس المستشفى برقم مرجعي (NBD-1122-003). يمكنك متابعة حالة الطلب القائم."
+    },
+    {
+      "title": "Patient can re-apply after previous request is rejected",
+      "status": "PASS",
+      "evidence": "New Ref: NBD-1122-004"
+    },
+    {
+      "title": "Hospital details return beds and stats structure",
+      "status": "PASS",
+      "evidence": "Beds: 22"
+    },
+    {
+      "title": "All bed statuses strictly adhere to domain values",
+      "status": "PASS",
+      "evidence": "Valid domain statuses"
+    },
+    {
+      "title": "Data persists in LocalStorage correctly",
+      "status": "PASS",
+      "evidence": "Count: 98"
+    },
+    {
+      "title": "Corrupted LocalStorage JSON recovers cleanly without throwing an unhandled error",
+      "status": "PASS",
+      "evidence": "Recovered count: 98"
+    },
+    {
+      "title": "index.html specifies lang='ar' and dir='rtl'",
+      "status": "PASS",
+      "evidence": "RTL and Arabic present"
+    },
+    {
+      "title": "index.html imports bootstrap.rtl.min.css and Cairo font",
+      "status": "PASS",
+      "evidence": "Bootstrap RTL and Cairo font present"
+    },
+    {
+      "title": "styles.css overrides --bs-primary with Nabda medical teal (#087f73)",
+      "status": "PASS",
+      "evidence": "Design tokens configured"
+    },
+    {
+      "title": "styles.css includes responsive navbar breakpoint @media (max-width: 991px)",
+      "status": "PASS",
+      "evidence": "Responsive breakpoint present"
+    },
+    {
+      "title": "AppRoutes maintains 3 isolated portals (Public, Admin, Hospital)",
+      "status": "PASS",
+      "evidence": "All 3 portal route configurations verified"
+    }
+  ]
+}

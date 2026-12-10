@@ -1,0 +1,179 @@
+// Prisma Schema for Nabda (JavaScript Client Generator)
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Area {
+  id        String     @id @default(uuid())
+  nameAr    String     @unique @map("name_ar")
+  hospitals Hospital[]
+  createdAt DateTime   @default(now()) @map("created_at")
+
+  @@map("areas")
+}
+
+model Hospital {
+  id                     String         @id @default(uuid())
+  name                   String
+  areaId                 String         @map("area_id")
+  area                   Area           @relation(fields: [areaId], references: [id], onDelete: Restrict)
+  address                String?
+  phone                  String
+  image                  String?
+  verified               Boolean        @default(false)
+  lastAvailabilityUpdate DateTime       @default(now()) @map("last_availability_update")
+  isActive               Boolean        @default(true) @map("is_active")
+  createdAt              DateTime       @default(now()) @map("created_at")
+
+  users                  HospitalUser[]
+  beds                   Bed[]
+  requests               BedRequest[]
+  reviews                Review[]
+  auditLogs              AuditLog[]
+
+  @@map("hospitals")
+}
+
+enum Role {
+  SUPERADMIN
+  HOSPITAL_ADMIN
+  HOSPITAL_STAFF
+}
+
+model HospitalUser {
+  id           String     @id @default(uuid())
+  hospitalId   String?    @map("hospital_id")
+  hospital     Hospital?  @relation(fields: [hospitalId], references: [id], onDelete: Cascade)
+  fullName     String     @map("full_name")
+  email        String     @unique
+  passwordHash String     @map("password_hash")
+  role         Role       @default(HOSPITAL_STAFF)
+  isActive     Boolean    @default(true) @map("is_active")
+  createdAt    DateTime   @default(now()) @map("created_at")
+  auditLogs    AuditLog[]
+
+  @@map("hospital_users")
+}
+
+model BedType {
+  id        String       @id @default(uuid())
+  code      String       @unique
+  nameAr    String       @map("name_ar")
+  icon      String?
+  beds      Bed[]
+  requests  BedRequest[]
+  createdAt DateTime     @default(now()) @map("created_at")
+
+  @@map("bed_types")
+}
+
+enum BedStatus {
+  available
+  cleaning
+  reserved
+  occupied
+}
+
+model Bed {
+  id         String       @id @default(uuid())
+  hospitalId String       @map("hospital_id")
+  hospital   Hospital     @relation(fields: [hospitalId], references: [id], onDelete: Restrict)
+  number     String
+  bedTypeId  String       @map("bed_type_id")
+  bedType    BedType      @relation(fields: [bedTypeId], references: [id], onDelete: Restrict)
+  oxygen     Boolean      @default(false)
+  ventilator Boolean      @default(false)
+  status     BedStatus    @default(available)
+  version    Int          @default(1)
+  updatedAt  DateTime     @updatedAt @map("updated_at")
+
+  requests   BedRequest[]
+
+  @@unique([hospitalId, number])
+  @@map("beds")
+}
+
+enum RequestStatus {
+  pending
+  approved
+  rejected
+  expired
+  admitted
+  cancelled
+}
+
+model BedRequest {
+  id             String        @id @default(uuid())
+  referenceCode  String        @unique @map("reference_code")
+  hospitalId     String        @map("hospital_id")
+  hospital       Hospital      @relation(fields: [hospitalId], references: [id], onDelete: Restrict)
+  bedTypeId      String        @map("bed_type_id")
+  bedType        BedType       @relation(fields: [bedTypeId], references: [id], onDelete: Restrict)
+  allocatedBedId String?       @map("allocated_bed_id")
+  allocatedBed   Bed?          @relation(fields: [allocatedBedId], references: [id], onDelete: SetNull)
+  patientName    String        @map("patient_name")
+  contactPhone   String        @map("contact_phone")
+  notes          String?
+  status         RequestStatus @default(pending)
+  expiresAt      DateTime?     @map("expires_at")
+  createdAt      DateTime      @default(now()) @map("created_at")
+
+  reviews        Review[]
+
+  @@map("bed_requests")
+}
+
+model Review {
+  id                 String      @id @default(uuid())
+  hospitalId         String      @map("hospital_id")
+  hospital           Hospital    @relation(fields: [hospitalId], references: [id], onDelete: Cascade)
+  requestId          String?     @map("request_id")
+  request            BedRequest? @relation(fields: [requestId], references: [id], onDelete: SetNull)
+  authorName         String      @map("author_name")
+  relation           String?
+  ratingOverall      Int         @default(5) @map("rating_overall")
+  ratingCleanliness  Int?        @map("rating_cleanliness")
+  ratingEquipment    Int?        @map("rating_equipment")
+  ratingStaff        Int?        @map("rating_staff")
+  comment            String
+  helpfulLikes       Int         @default(0) @map("helpful_likes")
+  gender             String?     @default("male")
+  isApproved         Boolean     @default(true) @map("is_approved")
+  createdAt          DateTime    @default(now()) @map("created_at")
+
+  @@map("reviews")
+}
+
+model Notification {
+  id        String   @id @default(uuid())
+  target    String
+  title     String
+  message   String
+  channel   String   @default("SMS")
+  isSent    Boolean  @default(false) @map("is_sent")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@map("notifications")
+}
+
+model AuditLog {
+  id         String        @id @default(uuid())
+  hospitalId String?       @map("hospital_id")
+  hospital   Hospital?     @relation(fields: [hospitalId], references: [id], onDelete: SetNull)
+  userId     String?       @map("user_id")
+  user       HospitalUser? @relation(fields: [userId], references: [id], onDelete: SetNull)
+  action     String
+  entityType String        @map("entity_type")
+  entityId   String        @map("entity_id")
+  oldValues  Json?         @map("old_values")
+  newValues  Json?         @map("new_values")
+  ipAddress  String?       @map("ip_address")
+  createdAt  DateTime      @default(now()) @map("created_at")
+
+  @@map("audit_logs")
+}
